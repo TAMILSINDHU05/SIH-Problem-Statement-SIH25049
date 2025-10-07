@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Driven Public Health Chatbot for Disease Awareness</title>
+    <!-- Favicon: simple heart SVG as data URL -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+    <style>
+        /* Global Styles and Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* User palette */
+            --bg-color: #FFF8F9;          /* Creamy pink */
+            --primary: #E91E63;           /* Awareness pink */
+            --button-color: #EC407A;      /* Bright modern pink */
+            --header-bg: #C2185B;         /* Deep pink for header */
+            --white: #ffffff;
+            --light-gray: #f5f7fa;
+            --text-dark: #3E2723;         /* Warm brown text */
+            --text-light: #7f8c8d;
+            --bot-bg: #F8BBD0;            /* Light rose pink */
+            --user-bg: #FCE4EC;           /* Soft blush tone */
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Small heart icon in header */
+        .site-heart { margin-left: 8px; font-size: 1.05rem; vertical-align: middle; }
+
+        /* Header Styles */
+        header {
+            background: var(--header-bg);
+            box-shadow: var(--shadow);
+            padding: 25px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            color: var(--bg-color);
+            font-size: 2rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* Introduction Section */
+        .intro-section {
+            padding: 30px 0;
+        }
+
+        .intro-text {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            font-size: 1.05rem;
+            text-align: center;
+            color: var(--text-dark);
+            line-height: 1.8;
+        }
+
+        /* Quick Questions Section */
+        .quick-questions {
+            padding: 20px 0 30px;
+        }
+
+        .quick-questions h3 {
+            text-align: center;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .quick-btn {
+            background: var(--white);
+            border: 2px solid transparent;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            color: var(--text-dark);
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--pastel-blue);
+            background: var(--bot-bg);
+        }
+
+        /* Chat Section */
+        .chat-section {
+            padding: 20px 0 50px;
+        }
+
+        .chat-container {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background: linear-gradient(135deg, rgba(201,21,91,0.95), rgba(233,30,99,0.85));
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bot-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: var(--shadow);
+        }
+
+        .bot-info h3 {
+            color: var(--text-dark);
+            font-size: 1.2rem;
+            margin-bottom: 3px;
+        }
+
+        .status {
+            color: #27ae60;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Chat Messages Area */
+        .chat-messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 25px;
+            background: var(--light-gray);
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #ecf0f1;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--pastel-blue);
+            border-radius: 10px;
+        }
+
+        /* Message Styles */
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 15px 18px;
+            border-radius: 15px;
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+
+        .bot-message .message-content {
+            background: var(--bot-bg);
+            border: 2px solid rgba(233,30,99,0.12);
+            border-radius: 15px 15px 15px 5px;
+            align-self: flex-start;
+        }
+
+        .user-message {
+            align-items: flex-end;
+        }
+
+        .user-message .message-content {
+            background: var(--user-bg);
+            border: 2px solid rgba(236,64,122,0.10);
+            border-radius: 15px 15px 5px 15px;
+            align-self: flex-end;
+        }
+
+        .timestamp {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 5px;
+            padding: 0 5px;
+        }
+
+        .bot-message .timestamp {
+            align-self: flex-start;
+        }
+
+        .user-message .timestamp {
+            align-self: flex-end;
+        }
+
+        /* Learn More Link */
+        .learn-more-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: var(--pastel-yellow);
+            color: var(--text-dark);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid #ffd700;
+        }
+
+        .learn-more-link:hover {
+            background: #ffd700;
+            transform: scale(1.05);
+        }
+
+        /* Chat Input Container */
+        .chat-input-container {
+            padding: 20px;
+            background: var(--white);
+            border-top: 2px solid var(--light-gray);
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid var(--pastel-blue);
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #userInput:focus {
+            border-color: var(--pastel-green);
+            box-shadow: 0 0 0 3px rgba(168, 218, 255, 0.2);
+        }
+
+        #sendButton {
+            background: linear-gradient(135deg, var(--primary), var(--button-color));
+            color: var(--bg-color);
+            border: none;
+            padding: 15px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        #sendButton:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        #sendButton:active {
+            transform: scale(0.98);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--white);
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        footer p {
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .footer-credit {
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .intro-text {
+                font-size: 0.95rem;
+                padding: 20px;
+            }
+
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-messages {
+                height: 400px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .chat-input-container {
+                flex-direction: column;
+            }
+
+            #sendButton {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.2rem;
+            }
+
+            .chat-header {
+                padding: 15px;
+            }
+
+            .bot-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 1.5rem;
+            }
+
+            .chat-messages {
+                height: 350px;
+                padding: 15px;
+            }
+
+            .message-content {
+                padding: 12px 15px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+
+    <!-- Additional visual styles and animations -->
+    <style>
+        :root {
+            --accent: #6fb3ff;
+            --accent-2: #9ef0cf;
+        }
+
+        /* Enhanced background with soft shapes */
+        body {
+            background: radial-gradient(circle at 10% 10%, rgba(255,255,255,0.12), transparent 8%),
+                        radial-gradient(circle at 90% 90%, rgba(255,255,255,0.08), transparent 8%),
+                        linear-gradient(135deg, var(--pastel-blue) 0%, var(--pastel-green) 100%);
+            background-attachment: fixed;
+        }
+
+        header {
+            background: linear-gradient(90deg, rgba(194,24,91,0.98), rgba(233,30,99,0.95));
+            backdrop-filter: blur(2px);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+        }
+
+        .chat-container {
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .chat-container:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+
+        /* Quick button visual improvements */
+        .quick-btn { position: relative; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease; }
+        .quick-btn:hover { transform: translateY(-6px) scale(1.03); }
+
+        @keyframes blinkPulse {
+            /* pink-tinted pulse to match Awareness Pink palette */
+            0% { box-shadow: 0 0 0 0 rgba(233,30,99,0.00); }
+            30% { box-shadow: 0 8px 26px 4px rgba(233,30,99,0.14); }
+            70% { box-shadow: 0 8px 26px 6px rgba(236,64,122,0.12); }
+            100% { box-shadow: 0 0 0 0 rgba(233,30,99,0.00); }
+        }
+
+        /* Apply stronger blink animation to all quick question buttons */
+        @keyframes strongerBlink { 
+            0% { transform: translateY(0); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+            30% { transform: translateY(-4px); box-shadow: 0 12px 40px 6px rgba(233,30,99,0.18); }
+            60% { transform: translateY(0); box-shadow: 0 6px 22px 2px rgba(236,64,122,0.12); }
+            100% { transform: translateY(0); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+        }
+
+        /* Style only quick-question buttons inside the quick-questions grid to be Awareness Pink with white text */
+        .button-grid .quick-btn {
+            animation: strongerBlink 2.6s ease-in-out infinite;
+            border-color: rgba(233,30,99,0.12);
+            background: var(--primary);
+            color: var(--white);
+            box-shadow: 0 8px 26px rgba(233,30,99,0.06);
+        }
+
+        /* Hover state for quick-question (grid) buttons - slightly brighter gradient */
+        .button-grid .quick-btn:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 14px 44px rgba(233,30,99,0.18);
+            border-color: rgba(233,30,99,0.18);
+            background: linear-gradient(135deg, var(--primary), var(--button-color));
+            color: var(--white);
+        }
+
+        .quick-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.06)); opacity: 0; transition: opacity .18s ease; }
+        .quick-btn:hover::after { opacity: 1; }
+
+        /* Patient section styles */
+        .patient-section { padding: 32px 0; }
+        .patient-section h3 { text-align: center; margin-bottom: 14px; }
+    .patient-form { background: transparent; padding: 22px; border-radius: 14px; box-shadow: var(--shadow); border: 2px solid rgba(255,192,203,0.18); color: var(--primary); }
+    .patient-form input, .patient-form select, .patient-form textarea { padding: 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.08); background: rgba(255,255,255,0.02); color: var(--text-dark); }
+    #patientsList .card { margin-bottom: 12px; padding: 12px; border-radius: 10px; background: transparent; box-shadow: var(--shadow); border: 2px solid rgba(255,192,203,0.12); color: var(--primary); }
+
+    /* Make learn-more links more visible */
+    .learn-more-link { box-shadow: none; border: 1px solid rgba(233,30,99,0.12); background: rgba(233,30,99,0.04); color: var(--primary); padding:8px 12px; border-radius:8px; text-decoration:none; }
+
+        /* Footer subtle elevation */
+        footer { border-top: 1px solid rgba(0,0,0,0.03); }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="container">
+            <h1>🏥 AI-Driven Public Health Chatbot for Disease Awareness</h1>
+        </div>
+    </header>
+
+    <!-- Introduction Section -->
+    <section class="intro-section">
+        <div class="container">
+            <p class="intro-text">
+                Welcome to our AI-powered health awareness chatbot! This intelligent assistant is designed to provide 
+                you with accurate, easy-to-understand information about common diseases like dengue, malaria, diabetes, 
+                and flu. Get instant answers to your health questions, learn about symptoms, prevention methods, and 
+                healthy lifestyle tips. Remember, this chatbot is for educational purposes only and should not replace 
+                professional medical advice. Stay informed, stay healthy! 💚
+            </p>
+        </div>
+    </section>
+
+    <!-- Quick Action Buttons -->
+    <section class="quick-questions">
+        <div class="container">
+            <h3>Quick Questions</h3>
+            <div class="button-grid">
+                <button class="quick-btn" data-question="What are the symptoms of dengue?">
+                    🦟 Symptoms of Dengue
+                </button>
+                <button class="quick-btn" data-question="How can I prevent malaria?">
+                    🛡️ Prevent Malaria
+                </button>
+                <button class="quick-btn" data-question="What are healthy habits to avoid diabetes?">
+                    🍎 Prevent Diabetes
+                </button>
+                <button class="quick-btn" data-question="What should I do if I have a high fever?">
+                    🌡️ High Fever Help
+                </button>
+                <button class="quick-btn" data-question="What are the symptoms of flu?">
+                    🤧 Flu Symptoms
+                </button>
+                <button class="quick-btn" data-question="How can I boost my immune system?">
+                    💪 Boost Immunity
+                </button>
+                <!-- Additional diseases -->
+                <button class="quick-btn" data-question="What are the symptoms of COVID-19?">
+                    🦠 COVID-19 Symptoms
+                </button>
+                <button class="quick-btn" data-question="How is tuberculosis (TB) treated?">
+                    🫁 Tuberculosis (TB)
+                </button>
+                <button class="quick-btn" data-question="What causes pneumonia and how is it treated?">
+                    🫧 Pneumonia
+                </button>
+                <button class="quick-btn" data-question="How can I reduce my risk of hypertension?">
+                    ❤️ Hypertension
+                </button>
+                <button class="quick-btn" data-question="What are common signs of heart disease?">
+                    ❤️‍🔥 Heart Disease
+                </button>
+                <button class="quick-btn" data-question="How is cholera prevented and treated?">
+                    🚰 Cholera
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot Interface -->
+    <section class="chat-section">
+        <div class="container">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div class="bot-avatar">🤖</div>
+                    <div class="bot-info">
+                        <h3>Health Assistant</h3>
+                        <span class="status">● Online</span>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Welcome message -->
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <p>Hello! 👋 I'm your Health Awareness Assistant. I can help you learn about common diseases, their symptoms, prevention methods, and healthy lifestyle tips. How can I help you today?</p>
+                        </div>
+                        <span class="timestamp" id="welcomeTime"></span>
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <input 
+                        type="text" 
+                        id="userInput" 
+                        placeholder="Type your health question here..." 
+                        autocomplete="off"
+                    >
+                    <button id="sendButton">
+                        <span>Send</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <!-- Patient Records Section -->
+    <section class="patient-section">
+        <div class="container">
+            <h3>Patient Records</h3>
+            <div class="patient-form">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <input id="patientName" placeholder="Full name" />
+                    <input id="patientAge" placeholder="Age" />
+                    <select id="patientSex">
+                        <option value="">Sex</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <input id="patientContact" placeholder="Contact (phone/email)" />
+                </div>
+                <textarea id="patientSymptoms" placeholder="Short description of symptoms" class="patient-input" style="margin-top:10px;"></textarea>
+                <textarea id="patientNotes" placeholder="Additional notes (optional)" class="patient-input" style="margin-top:10px;"></textarea>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button id="addPatientBtn" class="quick-btn">Add Patient</button>
+                    <button id="clearPatientsBtn" class="quick-btn">Clear All</button>
+                </div>
+            </div>
+
+            <div id="patientsList" style="margin-top:15px;"></div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>⚠️ Disclaimer: This chatbot provides general health information for educational purposes only. 
+               Always consult healthcare professionals for medical advice.</p>
+            <p class="footer-credit">Made with ❤️ for public health awareness</p>
+        </div>
+    </footer>
+
+    <!-- Contact / Emergency Section (outlined pink boxes) -->
+    <section class="contact-section">
+        <div class="container">
+            <div class="contact-card">
+                <div class="contact-left">
+                    <h3>Emergency Contacts (Chennai)</h3>
+                    <p class="contact-desc">If you or someone is in immediate danger or needs urgent medical help, call the emergency numbers below.</p>
+                    <ul class="contact-list">
+                        <li><strong>Emergency (All services):</strong> <a href="tel:112">112</a></li>
+                        <li><strong>Medical Ambulance (India):</strong> <a href="tel:108">108</a></li>
+                        <li><strong>Chennai Municipal Helpline:</strong> <a href="tel:+914423123456">044-2312-3456</a></li>
+                    </ul>
+                </div>
+                <div class="contact-right">
+                    <a class="emergency-box" href="tel:112" aria-label="Call 112">
+                            <div class="emergency-label">Need urgent help?</div>
+                            <div class="emergency-number">Call 112</div>
+                            <div class="emergency-sub">Available 24/7 — Free call</div>
+                        </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .contact-section { padding: 28px 0; }
+        .contact-card { display:flex; gap:18px; align-items:center; background: transparent; padding:18px; border-radius:14px; box-shadow:var(--shadow); border: 2px solid rgba(233,30,99,0.22); }
+        .contact-left { flex:1; }
+        .contact-right { width:220px; display:flex; align-items:center; justify-content:center; }
+        .contact-list { list-style:none; margin-top:8px; color:var(--text-dark); }
+        .contact-list li { margin-bottom:6px; }
+        .contact-list a { color: var(--primary); font-weight:700; text-decoration:none; }
+    .emergency-box { display:block; text-decoration:none; background: var(--primary); color:var(--white); padding:14px 16px; border-radius:12px; text-align:center; border: 2px solid rgba(var(--primary-rgb),0.22); box-shadow: 0 8px 24px rgba(var(--primary-rgb),0.06); }
+    .emergency-label { font-weight:700; font-size:0.95rem; }
+    .emergency-number { color:var(--white); font-size:1.6rem; font-weight:800; }
+    .emergency-sub { font-size:0.85rem; opacity:0.95; margin-top:6px; }
+
+        .floating-call { position: fixed; right: 18px; bottom: 18px; background: linear-gradient(135deg, var(--primary), var(--button-color)); color: var(--text-dark); width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow: 0 10px 30px rgba(233,30,99,0.22); z-index: 120; text-decoration:none; }
+        .floating-call:active { transform: scale(0.96); }
+        .floating-call .phone { font-size: 26px; }
+    </style>
+
+    <a class="floating-call" href="tel:112" aria-label="Call emergency 112">
+        <span class="phone">📞</span>
+    </a>
+
+    <script>
+        // Compact knowledge base (keeps main topics). If you want the original expanded responses, we can re-add them.
+        const knowledgeBase = {
+            dengue: {
+                symptoms: { response: "Dengue symptoms include high fever, severe headache, pain behind the eyes, joint/muscle pain, nausea, rash, and fatigue.", link: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue" },
+                prevention: { response: "Prevent dengue by avoiding mosquito bites: use repellents, nets, cover standing water, and wear long clothes.", link: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue" },
+                treatment: { response: "There is no specific antiviral; manage symptoms, stay hydrated, avoid NSAIDs, and seek medical care for warning signs.", link: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue" }
+            },
+            covid19: {
+                symptoms: { response: "COVID-19 symptoms can include fever, cough, shortness of breath, fatigue, loss of taste or smell, sore throat, and body aches.", link: "https://www.who.int/health-topics/coronavirus#tab=tab_1" },
+                prevention: { response: "Prevent COVID-19 by vaccination, wearing masks in crowded places, good ventilation, hand hygiene, and isolating when sick.", link: "https://www.who.int/health-topics/coronavirus#tab=tab_1" },
+                treatment: { response: "Most mild cases recover with rest, fluids, and symptomatic care. Seek medical attention for difficulty breathing or persistent chest pain.", link: "https://www.who.int/health-topics/coronavirus#tab=tab_1" }
+            },
+            tuberculosis: {
+                symptoms: { response: "TB symptoms often include a prolonged cough (more than 2 weeks), chest pain, coughing up blood, fever, night sweats, and weight loss.", link: "https://www.who.int/health-topics/tuberculosis" },
+                prevention: { response: "TB prevention includes vaccination (BCG where recommended), early diagnosis and treatment of infectious cases, and good ventilation.", link: "https://www.who.int/health-topics/tuberculosis" },
+                treatment: { response: "TB is treated with a multi-drug antibiotic regimen over several months under medical supervision.", link: "https://www.who.int/health-topics/tuberculosis" }
+            },
+            pneumonia: {
+                symptoms: { response: "Pneumonia symptoms: cough, fever, chills, shortness of breath, chest pain, and fatigue. Severity varies by cause and host factors.", link: "https://www.who.int/news-room/fact-sheets/detail/pneumonia" },
+                prevention: { response: "Prevention includes vaccination (where applicable), good hygiene, smoking cessation, and prompt treatment of respiratory infections.", link: "https://www.who.int/news-room/fact-sheets/detail/pneumonia" },
+                treatment: { response: "Treatment depends on cause (bacterial vs viral) and may include antibiotics, antivirals, oxygen therapy, and supportive care.", link: "https://www.who.int/news-room/fact-sheets/detail/pneumonia" }
+            },
+            hypertension: {
+                symptoms: { response: "Hypertension (high blood pressure) often has no symptoms; it's usually detected through blood pressure checks. Severe cases can cause headaches or dizziness.", link: "https://www.who.int/news-room/fact-sheets/detail/hypertension" },
+                prevention: { response: "Prevent hypertension with healthy diet, low salt intake, regular exercise, maintaining healthy weight, limiting alcohol, and not smoking.", link: "https://www.who.int/news-room/fact-sheets/detail/hypertension" },
+                treatment: { response: "Management includes lifestyle changes and medications as prescribed by a healthcare provider. Regular monitoring is important.", link: "https://www.who.int/news-room/fact-sheets/detail/hypertension" }
+            },
+            heartdisease: {
+                symptoms: { response: "Heart disease symptoms can include chest pain, shortness of breath, fatigue, palpitations, and sudden dizziness. Symptoms vary by condition.", link: "https://www.who.int/health-topics/cardiovascular-diseases" },
+                prevention: { response: "Prevent heart disease with healthy diet, physical activity, avoiding tobacco, controlling blood pressure and diabetes, and maintaining healthy weight.", link: "https://www.who.int/health-topics/cardiovascular-diseases" },
+                treatment: { response: "Treatment varies by condition and may include lifestyle changes, medications, procedures (like stenting), or surgery.", link: "https://www.who.int/health-topics/cardiovascular-diseases" }
+            },
+            cholera: {
+                symptoms: { response: "Cholera causes severe watery diarrhea, vomiting, and rapid dehydration. It's often acute and can be life-threatening without treatment.", link: "https://www.who.int/news-room/fact-sheets/detail/cholera" },
+                prevention: { response: "Prevent cholera with safe water, proper sanitation, good hygiene, and cholera vaccines in high-risk areas.", link: "https://www.who.int/news-room/fact-sheets/detail/cholera" },
+                treatment: { response: "Treatment focuses on rapid rehydration (oral or IV) and antibiotics in severe cases; seek immediate medical care.", link: "https://www.who.int/news-room/fact-sheets/detail/cholera" }
+            },
+            malaria: {
+                symptoms: { response: "Malaria often causes fever, chills, headache, muscle pain, nausea, and fatigue. Seek early diagnosis and treatment.", link: "https://www.who.int/news-room/fact-sheets/detail/malaria" },
+                prevention: { response: "Use insecticide-treated nets, repellents, and take prophylaxis when advised for travel to endemic areas.", link: "https://www.who.int/news-room/fact-sheets/detail/malaria" },
+                treatment: { response: "Antimalarial medications are used; treatment depends on species and severity. See healthcare provider promptly.", link: "https://www.who.int/news-room/fact-sheets/detail/malaria" }
+            },
+            diabetes: {
+                symptoms: { response: "Common diabetes signs: increased thirst, frequent urination, fatigue, unexplained weight loss, blurred vision.", link: "https://www.who.int/news-room/fact-sheets/detail/diabetes" },
+                prevention: { response: "Prevent type 2 diabetes with healthy diet, regular exercise, maintaining weight, and regular checkups.", link: "https://www.who.int/news-room/fact-sheets/detail/diabetes" },
+                management: { response: "Manage diabetes with medications as prescribed, monitoring, diet, exercise, and regular medical care.", link: "https://www.who.int/news-room/fact-sheets/detail/diabetes" }
+            },
+            flu: {
+                symptoms: { response: "Flu symptoms include fever, cough, sore throat, body aches, headache, and fatigue.", link: "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)" },
+                prevention: { response: "Annual vaccination, hand hygiene, and staying home when sick help prevent flu.", link: "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)" },
+                treatment: { response: "Rest, fluids, and antivirals when prescribed early can reduce flu severity.", link: "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)" }
+            },
+            general: {
+                fever: { response: "For high fever: rest, fluids, acetaminophen as directed, and seek care for severe or persistent fever.", link: "https://www.who.int" },
+                immunity: { response: "Boost immunity with a balanced diet, exercise, sleep, stress management, and vaccines.", link: "https://www.who.int" },
+                hygiene: { response: "Wash hands regularly, practice respiratory hygiene, and keep living spaces clean.", link: "https://www.who.int" }
+            }
+        };
+
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        }
+
+        // Basic matching logic - returns an object {response, link?}
+        function getBotResponse(userMessage) {
+            const msg = (userMessage || '').toLowerCase().trim();
+            if (!msg) return { response: "Please type a question so I can help." };
+
+            // Keyword mapping
+            if (msg.includes('dengue')) {
+                if (msg.includes('symptom') || msg.includes('sign')) return knowledgeBase.dengue.symptoms;
+                if (msg.includes('prevent') || msg.includes('avoid') || msg.includes('protection')) return knowledgeBase.dengue.prevention;
+                if (msg.includes('treat') || msg.includes('cure') || msg.includes('medicine')) return knowledgeBase.dengue.treatment;
+                return { response: "I can help with dengue: symptoms, prevention, or treatment. Try asking 'symptoms of dengue' or 'prevent dengue'.", link: knowledgeBase.dengue.symptoms.link };
+            }
+
+            if (msg.includes('malaria')) {
+                if (msg.includes('symptom') || msg.includes('sign')) return knowledgeBase.malaria.symptoms;
+                if (msg.includes('prevent') || msg.includes('avoid')) return knowledgeBase.malaria.prevention;
+                if (msg.includes('treat') || msg.includes('cure')) return knowledgeBase.malaria.treatment;
+                return { response: "I can provide malaria info. Ask about symptoms, prevention, or treatment.", link: knowledgeBase.malaria.symptoms.link };
+            }
+
+            if (msg.includes('diabetes') || msg.includes('diabetic') || msg.includes('sugar')) {
+                if (msg.includes('symptom') || msg.includes('sign')) return knowledgeBase.diabetes.symptoms;
+                if (msg.includes('prevent') || msg.includes('avoid') || msg.includes('habit')) return knowledgeBase.diabetes.prevention;
+                if (msg.includes('manage') || msg.includes('control') || msg.includes('treat')) return knowledgeBase.diabetes.management;
+                return { response: "I can help with diabetes: symptoms, prevention, or management.", link: knowledgeBase.diabetes.symptoms.link };
+            }
+
+            if (msg.includes('flu') || msg.includes('influenza')) {
+                if (msg.includes('symptom') || msg.includes('sign')) return knowledgeBase.flu.symptoms;
+                if (msg.includes('prevent') || msg.includes('avoid')) return knowledgeBase.flu.prevention;
+                if (msg.includes('treat') || msg.includes('medic')) return knowledgeBase.flu.treatment;
+                return { response: "I can answer questions about the flu: symptoms, prevention, or treatment.", link: knowledgeBase.flu.symptoms.link };
+            }
+
+            if (msg.includes('fever') || msg.includes('high fever')) return knowledgeBase.general.fever;
+            if (msg.includes('immune') || msg.includes('immunity') || msg.includes('boost')) return knowledgeBase.general.immunity;
+            if (msg.includes('hygiene') || msg.includes('handwash') || msg.includes('wash')) return knowledgeBase.general.hygiene;
+
+            // New diseases
+            if (msg.includes('covid') || msg.includes('covid-19') || msg.includes('coronavirus')) {
+                if (msg.includes('symptom') || msg.includes('sign')) return knowledgeBase.covid19.symptoms;
+                if (msg.includes('prevent') || msg.includes('vaccine') || msg.includes('mask')) return knowledgeBase.covid19.prevention;
+                if (msg.includes('treat') || msg.includes('care') || msg.includes('recover')) return knowledgeBase.covid19.treatment;
+                return { response: "I can help with COVID-19: symptoms, prevention, or treatment.", link: knowledgeBase.covid19.symptoms.link };
+            }
+
+            if (msg.includes('tuberculosis') || msg.includes('tb')) {
+                if (msg.includes('symptom') || msg.includes('sign')) return knowledgeBase.tuberculosis.symptoms;
+                if (msg.includes('prevent') || msg.includes('vaccine') || msg.includes('bcg')) return knowledgeBase.tuberculosis.prevention;
+                if (msg.includes('treat') || msg.includes('medicine') || msg.includes('regimen')) return knowledgeBase.tuberculosis.treatment;
+                return { response: "I can help with tuberculosis (TB): symptoms, prevention, or treatment.", link: knowledgeBase.tuberculosis.symptoms.link };
+            }
+
+            if (msg.includes('pneumonia')) {
+                if (msg.includes('symptom') || msg.includes('sign')) return knowledgeBase.pneumonia.symptoms;
+                if (msg.includes('prevent') || msg.includes('vaccine')) return knowledgeBase.pneumonia.prevention;
+                if (msg.includes('treat') || msg.includes('antibiotic') || msg.includes('antiviral')) return knowledgeBase.pneumonia.treatment;
+                return { response: "I can help with pneumonia: symptoms, prevention, or treatment.", link: knowledgeBase.pneumonia.symptoms.link };
+            }
+
+            if (msg.includes('hypertension') || msg.includes('high blood pressure') || msg.includes('blood pressure')) {
+                return knowledgeBase.hypertension.symptoms || knowledgeBase.hypertension;
+            }
+
+            if (msg.includes('heart') || msg.includes('cardio') || msg.includes('cardiovascular')) {
+                if (msg.includes('symptom') || msg.includes('sign')) return knowledgeBase.heartdisease.symptoms;
+                return { response: knowledgeBase.heartdisease.prevention.response, link: knowledgeBase.heartdisease.prevention.link };
+            }
+
+            if (msg.includes('cholera')) {
+                if (msg.includes('symptom') || msg.includes('sign')) return knowledgeBase.cholera.symptoms;
+                if (msg.includes('prevent') || msg.includes('water') || msg.includes('sanitation')) return knowledgeBase.cholera.prevention;
+                if (msg.includes('treat') || msg.includes('rehydration') || msg.includes('rehydrate')) return knowledgeBase.cholera.treatment;
+                return { response: "I can help with cholera: symptoms, prevention, or treatment.", link: knowledgeBase.cholera.symptoms.link };
+            }
+
+            // Generic disease responder: if the user's message contains a single-word likely disease (heuristic), provide templated guidance
+            // Heuristic: look for words ending with common disease suffixes or known disease terms
+            const diseaseHints = ['itis','osis','emia','virus','bacteria','disease','fever','syndrome','covid','malaria','dengue','tuberculosis','cholera','pneumonia','diabetes','cancer','hepatitis'];
+            const tokens = msg.split(/[^a-z0-9-]+/);
+            for (const t of tokens) {
+                if (!t) continue;
+                for (const hint of diseaseHints) {
+                    if (t.includes(hint) && t.length > 3) {
+                        // Found a likely disease name; return templated guidance
+                        return {
+                            response: `I don't have a specific detailed entry for "${t}" here, but I can offer general guidance:\n\n1) Describe common symptoms and seek care if severe.\n2) Prevent with hygiene, vaccination (when available), and avoiding known exposures.\n3) For treatment, consult a healthcare professional; follow local public health guidance.\n\nIf you want, ask specifically: 'symptoms of ${t}' or 'how to prevent ${t}'.`,
+                            link: null
+                        };
+                    }
+                }
+            }
+
+            // Fallback
+            return { response: "I'm sorry, I don't have that specific information. Try asking about dengue, malaria, diabetes, the flu, or use one of the quick questions." };
+        }
+
+        // Utilities
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function nl2br(text) {
+            return escapeHtml(text).replace(/\n/g, '<br>');
+        }
+
+        // Rendering
+        function appendMessage({ sender='bot', text='', link=null }) {
+            const chatMessages = document.getElementById('chatMessages');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message ' + (sender === 'user' ? 'user-message' : 'bot-message');
+
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.innerHTML = nl2br(text);
+
+            wrapper.appendChild(content);
+
+            const ts = document.createElement('span');
+            ts.className = 'timestamp';
+            ts.textContent = getCurrentTime();
+            wrapper.appendChild(ts);
+
+            if (link) {
+                const a = document.createElement('a');
+                a.href = link;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'learn-more-link';
+                a.textContent = 'Learn more';
+                const linkWrapper = document.createElement('div');
+                linkWrapper.style.marginTop = '8px';
+                linkWrapper.appendChild(a);
+                wrapper.appendChild(linkWrapper);
+            }
+
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Main send handler
+        function handleSend(rawText) {
+            const inputEl = document.getElementById('userInput');
+            const text = (rawText !== undefined) ? rawText : inputEl.value.trim();
+            if (!text) return;
+
+            // Show user message
+            appendMessage({ sender: 'user', text });
+
+            // Clear input
+            if (rawText === undefined) inputEl.value = '';
+
+            // Get bot response (simulate slight delay)
+            setTimeout(() => {
+                const botResp = getBotResponse(text);
+                appendMessage({ sender: 'bot', text: botResp.response, link: botResp.link });
+            }, 350);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Show welcome timestamp
+            const welcomeTime = document.getElementById('welcomeTime');
+            if (welcomeTime) welcomeTime.textContent = getCurrentTime();
+
+            const sendButton = document.getElementById('sendButton');
+            const userInput = document.getElementById('userInput');
+
+            sendButton.addEventListener('click', () => handleSend());
+
+            userInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                }
+            });
+
+            // Quick question buttons
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const q = btn.dataset.question || btn.getAttribute('data-question') || btn.textContent.trim();
+                    // Fill input and send
+                    userInput.value = q;
+                    userInput.focus();
+                    // Small timeout to allow focus before sending
+                    setTimeout(() => handleSend(q), 50);
+                });
+            });
+        
+            // --- Patient records (localStorage) ---
+            const PATIENTS_KEY = 'chatbot_patients_v1';
+
+            function loadPatients() {
+                try {
+                    const raw = localStorage.getItem(PATIENTS_KEY);
+                    return raw ? JSON.parse(raw) : [];
+                } catch (e) {
+                    console.error('Failed to load patients', e);
+                    return [];
+                }
+            }
+
+            function savePatients(list) {
+                localStorage.setItem(PATIENTS_KEY, JSON.stringify(list));
+            }
+
+            function renderPatients() {
+                const list = loadPatients();
+                const container = document.getElementById('patientsList');
+                container.innerHTML = '';
+                if (!list.length) {
+                    container.innerHTML = '<p style="color:var(--text-light)">No patient records yet.</p>';
+                    return;
+                }
+
+                list.forEach((p, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style = 'background:transparent; padding:12px; margin-bottom:10px; border-radius:10px; box-shadow:var(--shadow); border:2px solid rgba(255,192,203,0.12);';
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                            <div>
+                                <strong style="color:var(--primary);">${escapeHtml(p.name)}</strong> <span style="color:var(--primary);">(${escapeHtml(p.sex)}, ${escapeHtml(String(p.age))})</span>
+                                <div style="color:var(--primary); font-size:0.95rem">Contact: ${escapeHtml(p.contact || '-')}</div>
+                            </div>
+                            <div>
+                                <button data-index="${idx}" class="delete-patient quick-btn" style="background:transparent; border:2px solid rgba(255,192,203,0.18); color:var(--text-dark);">Delete</button>
+                            </div>
+                        </div>
+                        <div style="margin-top:8px; color:var(--primary)">Symptoms: ${escapeHtml(p.symptoms || '-')}</div>
+                        <div style="margin-top:6px; color:var(--primary)">Notes: ${escapeHtml(p.notes || '-')}</div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                // attach delete handlers
+                container.querySelectorAll('.delete-patient').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.dataset.index);
+                        const list = loadPatients();
+                        list.splice(idx, 1);
+                        savePatients(list);
+                        renderPatients();
+                    });
+                });
+            }
+
+            document.getElementById('addPatientBtn').addEventListener('click', () => {
+                const name = document.getElementById('patientName').value.trim();
+                const age = document.getElementById('patientAge').value.trim();
+                const sex = document.getElementById('patientSex').value;
+                const contact = document.getElementById('patientContact').value.trim();
+                const symptoms = document.getElementById('patientSymptoms').value.trim();
+                const notes = document.getElementById('patientNotes').value.trim();
+
+                if (!name) {
+                    alert('Please enter patient name.');
+                    return;
+                }
+
+                const list = loadPatients();
+                list.unshift({ name, age, sex, contact, symptoms, notes, createdAt: new Date().toISOString() });
+                savePatients(list);
+                renderPatients();
+
+                // clear form
+                document.getElementById('patientName').value = '';
+                document.getElementById('patientAge').value = '';
+                document.getElementById('patientSex').value = '';
+                document.getElementById('patientContact').value = '';
+                document.getElementById('patientSymptoms').value = '';
+                document.getElementById('patientNotes').value = '';
+            });
+
+            document.getElementById('clearPatientsBtn').addEventListener('click', () => {
+                if (!confirm('Clear all patient records? This cannot be undone.')) return;
+                savePatients([]);
+                renderPatients();
+            });
+
+            // initial render for patients
+            renderPatients();
+        });
+    </script>
+
+        <!-- Floating positive icons -->
+        <style>
+            .floating-icon { position: fixed; width: 48px; height: 48px; display:flex; align-items:center; justify-content:center; font-size:26px; z-index: 10; pointer-events: none; opacity: 0.95; transform-origin: center; }
+
+            @keyframes floatY {
+                0% { transform: translateY(0) rotate(0deg); }
+                50% { transform: translateY(-18px) rotate(12deg); }
+                100% { transform: translateY(0) rotate(0deg); }
+            }
+
+            @keyframes floatYSlow {
+                0% { transform: translateY(0) rotate(0deg); }
+                50% { transform: translateY(-28px) rotate(-8deg); }
+                100% { transform: translateY(0) rotate(0deg); }
+            }
+
+            .fi-1 { top: 12%; left: 6%; animation: floatY 4.2s ease-in-out infinite; }
+            .fi-2 { top: 8%; right: 8%; animation: floatYSlow 5.6s ease-in-out infinite; }
+            .fi-3 { bottom: 18%; left: 4%; animation: floatY 3.8s ease-in-out infinite; }
+            .fi-4 { bottom: 12%; right: 6%; animation: floatYSlow 4.8s ease-in-out infinite; }
+            .fi-5 { top: 36%; left: 2%; animation: floatY 5.2s ease-in-out infinite; }
+            .fi-6 { top: 40%; right: 3%; animation: floatYSlow 4.4s ease-in-out infinite; }
+            .fi-7 { top: 68%; left: 8%; animation: floatY 6.2s ease-in-out infinite; }
+            .fi-8 { bottom: 6%; right: 14%; animation: floatYSlow 5.0s ease-in-out infinite; }
+
+        /* Make icons float without boxed backgrounds; keep a subtle text-shadow for readability */
+        .floating-icon { background: transparent; border-radius: 0; box-shadow: none; text-shadow: 0 3px 10px rgba(0,0,0,0.18); }
+        </style>
+
+        <div class="floating-icon fi-1" aria-hidden="true">🥗</div>
+        <div class="floating-icon fi-2" aria-hidden="true">🍎</div>
+        <div class="floating-icon fi-3" aria-hidden="true">💪</div>
+        <div class="floating-icon fi-4" aria-hidden="true">🏃</div>
+        <div class="floating-icon fi-5" aria-hidden="true">❤️</div>
+        <div class="floating-icon fi-6" aria-hidden="true">🥑</div>
+        <div class="floating-icon fi-7" aria-hidden="true">⭐️</div>
+        <div class="floating-icon fi-8" aria-hidden="true">✨</div>
+</body>
+</html>
